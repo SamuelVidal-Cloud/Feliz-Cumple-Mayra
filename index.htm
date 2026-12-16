@@ -1,0 +1,1195 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Feliz Cumpleaños, Mayra ✨</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Nunito:wght@400;600;700;800&family=Playfair+Display:ital,wght@0,700;1,600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-paper: #fdf6ec;
+      --bg-pattern: rgba(217, 179, 140, 0.16);
+      --card-bg: #fffdf9;
+      --text-main: #3b2f2f;
+      --text-muted: #6e5a5a;
+      --accent: #e0536d;
+      --accent-soft: #ffe3e8;
+      --gold: #d99b26;
+      --tape: rgba(244, 211, 148, 0.72);
+      --shadow: 0 12px 28px rgba(59, 47, 47, 0.12);
+      --border-soft: rgba(59, 47, 47, 0.1);
+    }
+
+    body.dark-mode {
+      --bg-paper: #16141c;
+      --bg-pattern: rgba(255, 255, 255, 0.04);
+      --card-bg: #221f2b;
+      --text-main: #f4eef6;
+      --text-muted: #b8adc4;
+      --accent: #ff6b8b;
+      --accent-soft: rgba(255, 107, 139, 0.18);
+      --gold: #f5b942;
+      --tape: rgba(255, 214, 138, 0.35);
+      --shadow: 0 14px 34px rgba(0, 0, 0, 0.48);
+      --border-soft: rgba(255, 255, 255, 0.1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100dvh;
+      width: 100%;
+      overflow: hidden;
+      font-family: 'Nunito', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-paper);
+      background-image:
+        radial-gradient(var(--bg-pattern) 1.2px, transparent 1.2px),
+        radial-gradient(var(--bg-pattern) 1.2px, var(--bg-paper) 1.2px);
+      background-size: 28px 28px;
+      background-position: 0 0, 14px 14px;
+      color: var(--text-main);
+      transition: background-color 0.4s ease, color 0.4s ease;
+    }
+
+    /* Barra superior */
+    .top-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      padding: 10px 14px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: linear-gradient(to bottom, var(--bg-paper) 75%, transparent);
+    }
+
+    .progress-segments {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 4px;
+      width: 100%;
+    }
+
+    .seg {
+      height: 4px;
+      border-radius: 99px;
+      background: var(--border-soft);
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .seg-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      border-radius: 99px;
+      transition: width 0.3s ease;
+    }
+
+    .seg.done .seg-fill,
+    .seg.active .seg-fill {
+      width: 100%;
+    }
+
+    .controls-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .slide-counter {
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      color: var(--text-muted);
+      background: var(--card-bg);
+      padding: 4px 10px;
+      border-radius: 99px;
+      border: 1px solid var(--border-soft);
+    }
+
+    .top-actions {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .pill-btn {
+      border: 1px solid var(--border-soft);
+      background: var(--card-bg);
+      color: var(--text-main);
+      padding: 5px 11px;
+      border-radius: 99px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.06);
+      transition: transform 0.15s ease, background 0.25s ease;
+    }
+
+    .pill-btn:active {
+      transform: scale(0.95);
+    }
+
+    .pill-btn.playing {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    /* Contenedor de diapositivas */
+    .deck {
+      position: relative;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      padding: 64px 16px 76px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      overflow-y: auto;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(35px) scale(0.98);
+      transition: opacity 0.38s ease, transform 0.38s ease;
+    }
+
+    .slide.active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(0) scale(1);
+    }
+
+    .slide.prev {
+      transform: translateX(-35px) scale(0.98);
+    }
+
+    .scrap-card {
+      position: relative;
+      width: 100%;
+      max-width: 460px;
+      background: var(--card-bg);
+      border-radius: 18px;
+      padding: 22px 18px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border-soft);
+      margin: auto 0;
+    }
+
+    .washi-tape {
+      position: absolute;
+      top: -11px;
+      left: 50%;
+      transform: translateX(-50%) rotate(-2deg);
+      width: 110px;
+      height: 22px;
+      background: var(--tape);
+      border-left: 2px dashed rgba(255,255,255,0.45);
+      border-right: 2px dashed rgba(255,255,255,0.45);
+      box-shadow: 0 2px 5px rgba(0,0,0,0.08);
+    }
+
+    .badge {
+      display: inline-block;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 4px 11px;
+      border-radius: 99px;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+
+    h1 {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 1.85rem;
+      line-height: 1.18;
+      margin-bottom: 10px;
+      color: var(--text-main);
+    }
+
+    h2 {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 1.42rem;
+      line-height: 1.24;
+      margin-bottom: 10px;
+      color: var(--text-main);
+    }
+
+    .handwritten {
+      font-family: 'Caveat', cursive;
+      font-size: 1.42rem;
+      color: var(--accent);
+      line-height: 1.15;
+    }
+
+    p {
+      font-size: 0.94rem;
+      line-height: 1.58;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    p strong {
+      color: var(--text-main);
+    }
+
+    /* Polaroid */
+    .polaroid {
+      background: #ffffff;
+      color: #2c2424;
+      padding: 10px 10px 14px;
+      border-radius: 6px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.14);
+      transform: rotate(-1.5deg);
+      margin: 10px auto 14px;
+      max-width: 270px;
+      transition: transform 0.25s ease;
+    }
+
+    .polaroid.tilt-right {
+      transform: rotate(1.8deg);
+    }
+
+    .polaroid:active {
+      transform: rotate(0deg) scale(1.02);
+    }
+
+    .polaroid img {
+      width: 100%;
+      height: 215px;
+      object-fit: cover;
+      border-radius: 3px;
+      display: block;
+      background: #f2e8df;
+    }
+
+    .polaroid-caption {
+      font-family: 'Caveat', cursive;
+      font-size: 1.22rem;
+      text-align: center;
+      margin-top: 8px;
+      color: #3a2e2e;
+    }
+
+    /* Grid de 2 Polaroids */
+    .polaroid-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 8px 0 12px;
+    }
+
+    .mini-polaroid {
+      background: #fff;
+      color: #2c2424;
+      padding: 7px 7px 10px;
+      border-radius: 6px;
+      box-shadow: 0 6px 14px rgba(0,0,0,0.12);
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+
+    .mini-polaroid:nth-child(odd) { transform: rotate(-1.6deg); }
+    .mini-polaroid:nth-child(even) { transform: rotate(1.6deg); }
+
+    .mini-polaroid img {
+      width: 100%;
+      height: 125px;
+      object-fit: cover;
+      border-radius: 3px;
+      display: block;
+      background: #efe5dc;
+    }
+
+    .mini-polaroid span {
+      display: block;
+      font-family: 'Caveat', cursive;
+      font-size: 1.05rem;
+      text-align: center;
+      margin-top: 5px;
+      line-height: 1.1;
+    }
+
+    .secret-note-box {
+      background: var(--accent-soft);
+      border-left: 3px solid var(--accent);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      color: var(--text-main);
+      margin-top: 6px;
+      min-height: 44px;
+    }
+
+    /* Botón principal */
+    .cta-btn {
+      width: 100%;
+      padding: 13px 18px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--accent), #ff758f);
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(224, 83, 109, 0.34);
+      margin-top: 8px;
+      transition: transform 0.15s ease;
+    }
+
+    .cta-btn:active {
+      transform: scale(0.97);
+    }
+
+    /* Rompecabezas 3x3 */
+    .puzzle-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      margin: 6px 0;
+    }
+
+    .puzzle-grid {
+      width: 258px;
+      height: 258px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      gap: 3px;
+      background: var(--border-soft);
+      padding: 4px;
+      border-radius: 10px;
+      box-shadow: 0 8px 18px rgba(0,0,0,0.14);
+      touch-action: manipulation;
+    }
+
+    .puzzle-tile {
+      width: 100%;
+      height: 100%;
+      background-image: url('foto_3.jpg');
+      background-size: 250px 250px;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .puzzle-tile.selected {
+      outline: 3px solid var(--accent);
+      transform: scale(0.94);
+      z-index: 2;
+    }
+
+    .puzzle-controls {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    /* Tarjeta especial Apagón Lambaré */
+    .blackout-box {
+      background: #1c1926;
+      color: #e9e4f0;
+      border-radius: 14px;
+      padding: 15px;
+      border: 1px solid rgba(255,255,255,0.12);
+      transition: all 0.5s ease;
+      margin: 8px 0 12px;
+    }
+
+    .blackout-box.lit {
+      background: linear-gradient(135deg, #fff5d6, #ffe8ec);
+      color: #362929;
+      border-color: #f3c46b;
+      box-shadow: 0 0 24px rgba(245, 185, 66, 0.35);
+    }
+
+    .blackout-box p {
+      color: inherit;
+      margin-bottom: 8px;
+    }
+
+    /* Notas adhesivas y contador de besos */
+    .sticky-notes {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+      margin: 8px 0 12px;
+    }
+
+    .sticky {
+      background: #fff3b0;
+      color: #3b3218;
+      padding: 10px;
+      border-radius: 6px 6px 14px 6px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+      line-height: 1.35;
+    }
+
+    .sticky:nth-child(2) { background: #ffd6e0; color: #471d29; }
+    .sticky:nth-child(3) { background: #d8f3dc; color: #1b3b24; }
+    .sticky:nth-child(4) { background: #dbeafe; color: #1e3252; }
+
+    .kiss-counter-card {
+      background: var(--accent-soft);
+      border: 2px dashed var(--accent);
+      border-radius: 14px;
+      padding: 12px;
+      text-align: center;
+      margin-top: 6px;
+    }
+
+    .kiss-number {
+      font-size: 1.7rem;
+      font-weight: 800;
+      color: var(--accent);
+      margin: 4px 0;
+    }
+
+    /* Mini Piano Yamaha CLP-675R */
+    .piano-keys {
+      display: flex;
+      justify-content: center;
+      gap: 4px;
+      margin: 10px 0 6px;
+      height: 78px;
+      touch-action: manipulation;
+    }
+
+    .piano-key {
+      flex: 1;
+      max-width: 44px;
+      background: #ffffff;
+      color: #333;
+      border: 1px solid #ccc;
+      border-radius: 0 0 8px 8px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding-bottom: 6px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.12);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .piano-key:active, .piano-key.pressed {
+      background: #ffe3e8;
+      transform: translateY(2px);
+    }
+
+    /* Pastel y Vela interactiva */
+    .cake-stage {
+      position: relative;
+      height: 165px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      margin: 6px 0 12px;
+      cursor: pointer;
+    }
+
+    .candle {
+      position: relative;
+      width: 14px;
+      height: 46px;
+      background: repeating-linear-gradient(45deg, #fff, #fff 5px, #ff758f 5px, #ff758f 10px);
+      border-radius: 4px;
+      z-index: 3;
+    }
+
+    .wick {
+      position: absolute;
+      top: -7px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 2px;
+      height: 7px;
+      background: #2b2222;
+    }
+
+    .flame {
+      position: absolute;
+      top: -32px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 18px;
+      height: 26px;
+      background: radial-gradient(circle at 50% 75%, #fff7ae 10%, #ffb703 55%, #fb5607 95%);
+      border-radius: 50% 50% 45% 45%;
+      box-shadow: 0 0 18px #ffb703, 0 0 34px rgba(251, 86, 7, 0.65);
+      animation: flicker 0.16s infinite alternate;
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+
+    .flame.out {
+      opacity: 0;
+      transform: translateX(-50%) scale(0.2);
+      animation: none;
+    }
+
+    .smoke {
+      position: absolute;
+      top: -36px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 1.2rem;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .smoke.rise {
+      animation: smokeUp 1.8s ease-out forwards;
+    }
+
+    .cake-top {
+      width: 156px;
+      height: 26px;
+      background: #ffccd5;
+      border-radius: 12px 12px 4px 4px;
+      border-bottom: 4px solid #ff8fa3;
+      z-index: 2;
+    }
+
+    .cake-base {
+      width: 176px;
+      height: 48px;
+      background: #8d5b4c;
+      border-radius: 6px 6px 14px 14px;
+      box-shadow: 0 8px 16px rgba(0,0,0,0.16);
+    }
+
+    @keyframes flicker {
+      from { transform: translateX(-50%) rotate(-3deg) scale(0.97); }
+      to   { transform: translateX(-50%) rotate(3deg) scale(1.04); }
+    }
+
+    @keyframes smokeUp {
+      0%   { opacity: 0.9; transform: translate(-50%, 0) scale(0.8); }
+      100% { opacity: 0; transform: translate(-50%, -38px) scale(1.5); }
+    }
+
+    /* Navegación inferior */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      padding: 10px 16px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: linear-gradient(to top, var(--bg-paper) 75%, transparent);
+    }
+
+    .nav-btn {
+      flex: 1;
+      max-width: 150px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border-soft);
+      background: var(--card-bg);
+      color: var(--text-main);
+      font-weight: 800;
+      font-size: 0.88rem;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.07);
+    }
+
+    .nav-btn.primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .nav-btn:disabled {
+      opacity: 0.35;
+      pointer-events: none;
+    }
+
+    /* Canvas de confeti */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 200;
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="confetti-canvas"></canvas>
+  <audio id="bg-music" src="cancion.mp3" loop preload="auto"></audio>
+
+  <!-- Barra superior -->
+  <header class="top-bar">
+    <div class="progress-segments" id="progress-segments"></div>
+    <div class="controls-row">
+      <span class="slide-counter" id="slide-counter">1 / 10</span>
+      <div class="top-actions">
+        <button class="pill-btn" id="music-toggle">🎵 Tiroteo</button>
+        <button class="pill-btn" id="theme-toggle">🌙 Noche</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Diapositivas -->
+  <main class="deck" id="deck">
+
+    <!-- 1. PORTADA -->
+    <section class="slide active" data-index="0">
+      <div class="scrap-card">
+        <div class="washi-tape"></div>
+        <span class="badge">17 de Diciembre • Edición Especial</span>
+        <h1>Feliz cumpleaños, Mayra ✨</h1>
+        <p class="handwritten">De Caracas hasta Lambaré, un pedacito de nuestra historia...</p>
+        <div class="polaroid">
+          <img src="foto_1.jpg" alt="Mayra" onerror="this.src='IMG_20260627_222838.jpg'">
+          <div class="polaroid-caption">Mi reina hermosa ❤️</div>
+        </div>
+        <p>Preparé este pequeño álbum interactivo con momentos, risas y recuerdos nuestros para acompañarte en tu día.</p>
+        <button class="cta-btn" id="start-btn">Abrir mi regalo 🎁</button>
+      </div>
+    </section>
+
+    <!-- 2. EL COMIENZO EN PDB Y MOCA -->
+    <section class="slide" data-index="1">
+      <div class="scrap-card">
+        <div class="washi-tape"></div>
+        <span class="badge">Capítulo 1 • El Origen</span>
+        <h2>Todo empezó con una foto de un gatito 🐾</h2>
+        <div class="polaroid tilt-right">
+          <img src="PDB_20261029_01_07_39_419.jpeg" alt="Recuerdo PDB" onerror="this.src='foto_2.jpg'">
+          <div class="polaroid-caption">Cuando coincidimos en PDB</div>
+        </div>
+        <p>Quién diría que cruzarnos en <strong>Personality Database</strong> y empezar a hablar por esa foto de perfil iba a convertirse en mi parte favorita de cada día.</p>
+        <p>Además, contamos con el sello más importante de todos: <strong>el visto bueno oficial de Moca</strong> aprobando esta conexión. 🐈‍⬛✨</p>
+      </div>
+    </section>
+
+    <!-- 3. MADRUGADAS DE ESTUDIO Y JUEGOS -->
+    <section class="slide" data-index="2">
+      <div class="scrap-card">
+        <div class="washi-tape"></div>
+        <span class="badge">Capítulo 2 • Nuestra Rutina</span>
+        <h2>Madrugadas de estudio, partidas y risas 🎮</h2>
+        <div class="polaroid-grid">
+          <div class="mini-polaroid">
+            <img src="foto_2.jpg" alt="Recuerdo 2">
+            <span>Noches largas</span>
+          </div>
+          <div class="mini-polaroid">
+            <img src="IMG_20260627_222838.jpg" alt="Recuerdo junio">
+            <span>Desde junio 2026</span>
+          </div>
+        </div>
+        <p>Entre tus apuntes de medicina (y la famosa calavera real en tu escritorio 💀📚) y mis entregas de ingeniería, siempre encontramos hueco para jugar juntos y ponernos al día.</p>
+        <p>Desde <em>The Walking Dead</em> hasta recordar nuestra infancia en <em>Habbo</em>, <em>Club Penguin</em>, <em>Mundo Gaturro</em> y nuestras bromas de <em>Los Sims</em>.</p>
+      </div>
+    </section>
+
+    <!-- 4. ÁLBUM POLAROID CON NOTAS OCULTAS -->
+    <section class="slide" data-index="3">
+      <div class="scrap-card">
+        <div class="washi-tape"></div>
+        <span class="badge">Capítulo 3 • Álbum Secreto</span>
+        <h2>Toca cada foto para leer su nota 💌</h2>
+        <div class="polaroid-grid">
+          <div class="mini-polaroid" data-note="✨ Esa sonrisa tuya tiene el poder de arreglarme cualquier día pesado.">
+            <img src="foto_4.jpg" alt="Foto 4">
+            <span>Foto #1 • Tócala</span>
+          </div>
+          <div class="mini-polaroid" data-note="🌸 Amo lo auténtica, dulce y divertida que eres cuando entras en confianza.">
+            <img src="foto_5.jpg" alt="Foto 5">
+            <span>Foto #2 • Tócala</span>
+          </div>
+          <div class="mini-polaroid" data-note="🌙 Julio 2026: cuando hablar contigo ya se había vuelto costumbre bonita.">
+            <img src="20260716-115647.jpeg" alt="Julio 2026">
+            <span>Foto #3 • Tócala</span>
+          </div>
+          <div class="mini-polaroid" data-note="💫 Septiembre 2026: cada semana confirmando que no quería alejarme nunca.">
+            <img src="IMG_20260902_233048.jpg" alt="Septiembre 2026">
+            <span>Foto #4 • Tócala</span>
+          </div>
+        </div>
+        <div class="secret-note-box" id="secret-note-box">
+          👆 Toca cualquiera de las cuatro Polaroids para descubrir qué esconden detrás.
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. ROMPECABEZAS 3x3 INTERACTIVO -->
+    <section class="slide" data-index="4">
+      <div class="scrap-card">
+        <div class="washi-tape"></div>
+        <span class="badge">Capítulo 4 • Minijuego</span>
+        <h2>Arma este recuerdo 🧩</h2>
+        <p style="margin-bottom:6px;">Toca una pieza y luego otra para intercambiarlas hasta completar la imagen.</p>
+        <div class="puzzle-wrap" id="puzzle-area">
+          <div class="puzzle-grid" id="puzzle-grid"></div>
+          <div class="puzzle-controls">
+            <span>Movimientos: <strong id="puzzle-moves">0</strong></span>
+            <button class="pill-btn" id="puzzle-shuffle">🔀 Mezclar</button>
+          </div>
+          <div id="puzzle-status" class="handwritten" style="min-height:26px;text-align:center;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. DICIEMBRE 5-7: SEMESTRE, LIBROS Y KARAOKE -->
+    <section class="slide" data-index="5">
+      <div class="scrap-card">
+        <div class="washi-tape"></div>
+        <span class="badge">Capítulo 5 • Inicio de Diciembre</span>
+        <h2>Fin de semestre, libros y audios cantando 🎤</h2>
+        <p>Arrancamos diciembre celebrando el cierre de semestre de ambos, hablando de tus lecturas (<em>La psicología del dinero</em> y <em>Mujeres que corren con los lobos</em>) y mandándonos audios probando rangos vocales.</p>
+        <p>Y quedó oficializada nuestra cita pendiente: <strong>tarde de karaoke y helado</strong>, con <em>Tiroteo</em> sonando de fondo porque dijiste que te recordaba a nosotros. 🎶🍦</p>
+      </div>
+    </section>
+
+    <!-- 7. DICIEMBRE 8-14: EL APAGÓN EN LAMBARÉ -->
+    <section class="slide" data-index="6">
+      <div class="scrap-card">
+        <div class="washi-tape"></div>
+        <span class="badge">Capítulo 6 • 8 al 14 de Diciembre</span>
+        <h2>Ni una semana sin luz nos desconectó ⛈️🔋</h2>
+        <div class="blackout-box" id="blackout-box">
+          <p>Cuando la tormenta golpeó Lambaré, tumbó el portón de tu casa y los dejó casi una semana sin electricidad ni Wi-Fi, igual buscaste la forma de avisarme que estabas bien cargando el teléfono en el carro de tu papá.</p>
+          <p style="margin-bottom:0;">Incluso cuando WhatsApp dejó de entregar mensajes y te escribí por correo el 11 de diciembre con un <em>"Te quiero mucho ❤️"</em>, confirmé que la distancia no puede contra las ganas de estar cerca.</p>
+        </div>
+        <button class="pill-btn" id="light-btn" style="width:100%;justify-content:center;padding:10px;">
+          💡 Encender la luz (14 de diciembre)
+        </button>
+      </div>
+    </section>
+
+    <!-- 8. FRASES, GUIÑOS Y CONTADOR DE BESOS -->
+    <section class="slide" data-index="7">
+      <div class="scrap-card">
+        <div class="washi-tape"></div>
+        <span class="badge">Capítulo 7 • Nuestros Guiños</span>
+        <h2>Palabras y chistes que son solo nuestros 📝</h2>
+        <div class="sticky-notes">
+          <div class="sticky">“Sufrimos más en la cabeza que en la realidad.”</div>
+          <div class="sticky">“Imposible, no hay nadie más linda y divertida.”</div>
+          <div class="sticky">🔇 Los famosos “stickers inaudibles” y el test de escritura a mano.</div>
+          <div class="sticky">👑 Apodos favoritos: amorcito, bebé, papi y mi reina hermosa.</div>
+        </div>
+        <div class="kiss-counter-card">
+          <div style="font-size:0.82rem;font-weight:800;">CUENTA ACUMULADA DE BESOS</div>
+          <div class="kiss-number" id="kiss-count">564.958</div>
+          <button class="pill-btn" id="add-kiss-btn" style="background:var(--accent);color:#fff;border:none;">
+            💋 Sumar un beso más
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9. FUTURO Y EL PIANO YAMAHA CLP-675R -->
+    <section class="slide" data-index="8">
+      <div class="scrap-card">
+        <div class="washi-tape"></div>
+        <span class="badge">Capítulo 8 • Lo Que Viene</span>
+        <h2>Planes juntos y tu piano Yamaha CLP-675R 🎹</h2>
+        <p>Cuando volvió el Wi-Fi la madrugada del 14 de diciembre, nuestras charlas se llenaron de planes de futuro, de compartir rutina y de volver a escuchar sonar tu <strong>Yamaha CLP-675R</strong> reparado.</p>
+        <p style="margin-bottom:4px;">Mientras tanto, toca unas notas aquí mismo:</p>
+        <div class="piano-keys" id="piano-keys">
+          <div class="piano-key" data-freq="261.63">Do</div>
+          <div class="piano-key" data-freq="293.66">Re</div>
+          <div class="piano-key" data-freq="329.63">Mi</div>
+          <div class="piano-key" data-freq="349.23">Fa</div>
+          <div class="piano-key" data-freq="392.00">Sol</div>
+          <div class="piano-key" data-freq="440.00">La</div>
+          <div class="piano-key" data-freq="493.88">Si</div>
+          <div class="piano-key" data-freq="523.25">Do'</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10. VELA DE CUMPLEAÑOS INTERACTIVA -->
+    <section class="slide" data-index="9">
+      <div class="scrap-card" style="text-align:center;">
+        <div class="washi-tape"></div>
+        <span class="badge">17 de Diciembre • Pide un Deseo</span>
+        <h2>¡Feliz cumpleaños, mi reina hermosa! 🎂</h2>
+        <p id="wish-instruction">Pide un deseo y <strong>sopla al micrófono</strong> o <strong>toca la llama</strong> para apagar tu vela.</p>
+
+        <div class="cake-stage" id="cake-stage">
+          <div class="candle">
+            <div class="wick"></div>
+            <div class="flame" id="candle-flame"></div>
+            <div class="smoke" id="candle-smoke">💨</div>
+          </div>
+          <div class="cake-top"></div>
+          <div class="cake-base"></div>
+        </div>
+
+        <button class="pill-btn" id="mic-btn" style="margin-bottom:10px;">🎙️ Activar micrófono para soplar</button>
+
+        <div id="final-letter" style="display:none;text-align:left;margin-top:8px;">
+          <div class="secret-note-box">
+            <strong>Para ti, Mayra:</strong><br>
+            Gracias por tu ternura, por tu paciencia, por cada risa en las madrugadas y por quedarte cerca incluso en medio de tormentas y apagones. Que este nuevo año de vida te regale salud, éxitos en tu carrera, música en tu piano y muchos momentos juntos. <strong>Te quiero muchísimo ❤️</strong>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Navegación inferior -->
+  <footer class="bottom-nav">
+    <button class="nav-btn" id="prev-btn" disabled>← Anterior</button>
+    <button class="nav-btn primary" id="next-btn">Siguiente →</button>
+  </footer>
+
+  <script>
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    const totalSlides = slides.length;
+    let currentSlide = 0;
+
+    const progressContainer = document.getElementById('progress-segments');
+    const counterEl = document.getElementById('slide-counter');
+    const prevBtn = document.getElementById('prev-btn');
+    const nextBtn = document.getElementById('next-btn');
+
+    // Crear segmentos de progreso
+    for (let i = 0; i < totalSlides; i++) {
+      const seg = document.createElement('div');
+      seg.className = 'seg' + (i === 0 ? ' active' : '');
+      seg.innerHTML = '<div class="seg-fill"></div>';
+      seg.addEventListener('click', () => goToSlide(i));
+      progressContainer.appendChild(seg);
+    }
+
+    function goToSlide(index) {
+      if (index < 0 || index >= totalSlides) return;
+      currentSlide = index;
+      slides.forEach((s, idx) => {
+        s.classList.remove('active', 'prev');
+        if (idx === currentSlide) s.classList.add('active');
+        else if (idx < currentSlide) s.classList.add('prev');
+      });
+
+      const segs = progressContainer.querySelectorAll('.seg');
+      segs.forEach((seg, idx) => {
+        seg.classList.toggle('done', idx < currentSlide);
+        seg.classList.toggle('active', idx === currentSlide);
+      });
+
+      counterEl.textContent = `${currentSlide + 1} / ${totalSlides}`;
+      prevBtn.disabled = currentSlide === 0;
+      nextBtn.textContent = currentSlide === totalSlides - 1 ? 'Inicio ↺' : 'Siguiente →';
+    }
+
+    prevBtn.addEventListener('click', () => goToSlide(currentSlide - 1));
+    nextBtn.addEventListener('click', () => {
+      if (currentSlide === totalSlides - 1) goToSlide(0);
+      else goToSlide(currentSlide + 1);
+    });
+
+    // Navegación con teclado
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') goToSlide(currentSlide + 1);
+      if (e.key === 'ArrowLeft') goToSlide(currentSlide - 1);
+    });
+
+    // Swipe táctil (ignorando puzzle y piano)
+    let touchStartX = 0;
+    let touchStartY = 0;
+    const deck = document.getElementById('deck');
+
+    deck.addEventListener('touchstart', (e) => {
+      if (e.target.closest('#puzzle-area') || e.target.closest('#piano-keys')) return;
+      touchStartX = e.changedTouches[0].clientX;
+      touchStartY = e.changedTouches[0].clientY;
+    }, { passive: true });
+
+    deck.addEventListener('touchend', (e) => {
+      if (!touchStartX) return;
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      const dy = e.changedTouches[0].clientY - touchStartY;
+      touchStartX = 0;
+      if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+        if (dx < 0) goToSlide(currentSlide + 1);
+        else goToSlide(currentSlide - 1);
+      }
+    }, { passive: true });
+
+    // Música de fondo (cancion.mp3)
+    const bgMusic = document.getElementById('bg-music');
+    const musicToggle = document.getElementById('music-toggle');
+    bgMusic.volume = 0.45;
+
+    function toggleMusic(forcePlay = false) {
+      if (bgMusic.paused || forcePlay) {
+        bgMusic.play().then(() => {
+          musicToggle.textContent = '⏸️ Tiroteo';
+          musicToggle.classList.add('playing');
+        }).catch(() => {});
+      } else {
+        bgMusic.pause();
+        musicToggle.textContent = '🎵 Tiroteo';
+        musicToggle.classList.remove('playing');
+      }
+    }
+
+    musicToggle.addEventListener('click', () => toggleMusic(false));
+
+    document.getElementById('start-btn').addEventListener('click', () => {
+      toggleMusic(true);
+      launchConfetti(45);
+      goToSlide(1);
+    });
+
+    // Modo Noche
+    const themeToggle = document.getElementById('theme-toggle');
+    themeToggle.addEventListener('click', () => {
+      document.body.classList.toggle('dark-mode');
+      const isDark = document.body.classList.contains('dark-mode');
+      themeToggle.textContent = isDark ? '☀️ Día' : '🌙 Noche';
+    });
+
+    // Notas ocultas en Polaroids (Diapositiva 4)
+    const noteBox = document.getElementById('secret-note-box');
+    document.querySelectorAll('.mini-polaroid[data-note]').forEach(card => {
+      card.addEventListener('click', () => {
+        noteBox.textContent = card.dataset.note;
+      });
+    });
+
+    // Rompecabezas 3x3 (foto_3.jpg)
+    const puzzleGrid = document.getElementById('puzzle-grid');
+    const movesEl = document.getElementById('puzzle-moves');
+    const statusEl = document.getElementById('puzzle-status');
+    let order = [0, 1, 2, 3, 4, 5, 6, 7, 8];
+    let selectedTile = null;
+    let moves = 0;
+
+    function shuffleOrder() {
+      order = [0, 1, 2, 3, 4, 5, 6, 7, 8];
+      for (let i = order.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [order[i], order[j]] = [order[j], order[i]];
+      }
+      if (order.every((v, i) => v === i)) [order[0], order[1]] = [order[1], order[0]];
+      moves = 0;
+      selectedTile = null;
+      movesEl.textContent = '0';
+      statusEl.textContent = '';
+      renderPuzzle();
+    }
+
+    function renderPuzzle() {
+      puzzleGrid.innerHTML = '';
+      order.forEach((pieceIndex, pos) => {
+        const tile = document.createElement('div');
+        tile.className = 'puzzle-tile' + (selectedTile === pos ? ' selected' : '');
+        const col = pieceIndex % 3;
+        const row = Math.floor(pieceIndex / 3);
+        tile.style.backgroundPosition = `${-col * 83.33}px ${-row * 83.33}px`;
+        tile.addEventListener('click', () => handleTileClick(pos));
+        puzzleGrid.appendChild(tile);
+      });
+    }
+
+    function handleTileClick(pos) {
+      if (selectedTile === null) {
+        selectedTile = pos;
+        renderPuzzle();
+        return;
+      }
+      if (selectedTile === pos) {
+        selectedTile = null;
+        renderPuzzle();
+        return;
+      }
+      [order[selectedTile], order[pos]] = [order[pos], order[selectedTile]];
+      selectedTile = null;
+      moves++;
+      movesEl.textContent = String(moves);
+      renderPuzzle();
+
+      if (order.every((v, i) => v === i)) {
+        statusEl.textContent = '¡Lo armaste! ✨ Qué buen equipo hacemos ❤️';
+        launchConfetti(60);
+      }
+    }
+
+    document.getElementById('puzzle-shuffle').addEventListener('click', shuffleOrder);
+    shuffleOrder();
+
+    // Botón encender luz del apagón (Diapositiva 7)
+    const blackoutBox = document.getElementById('blackout-box');
+    const lightBtn = document.getElementById('light-btn');
+    lightBtn.addEventListener('click', () => {
+      blackoutBox.classList.toggle('lit');
+      const isLit = blackoutBox.classList.contains('lit');
+      lightBtn.textContent = isLit ? '✨ ¡Volvió la luz y el Wi-Fi!' : '💡 Encender la luz (14 de diciembre)';
+    });
+
+    // Contador de besos (Diapositiva 8)
+    let kisses = Number(localStorage.getItem('mayra_kisses')) || 564958;
+    const kissEl = document.getElementById('kiss-count');
+    kissEl.textContent = kisses.toLocaleString('es-ES');
+
+    document.getElementById('add-kiss-btn').addEventListener('click', () => {
+      kisses++;
+      localStorage.setItem('mayra_kisses', String(kisses));
+      kissEl.textContent = kisses.toLocaleString('es-ES');
+    });
+
+    // Mini Piano Yamaha CLP-675R (Web Audio API)
+    let audioCtx = null;
+    function playPianoNote(freq) {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.28, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 1.1);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 1.1);
+    }
+
+    document.querySelectorAll('.piano-key').forEach(key => {
+      key.addEventListener('click', () => {
+        playPianoNote(Number(key.dataset.freq));
+      });
+    });
+
+    // Vela interactiva (Soplar con micrófono o tocar la llama)
+    const flame = document.getElementById('candle-flame');
+    const smoke = document.getElementById('candle-smoke');
+    const finalLetter = document.getElementById('final-letter');
+    const wishInstruction = document.getElementById('wish-instruction');
+    const micBtn = document.getElementById('mic-btn');
+    let candleBlown = false;
+
+    function blowOutCandle() {
+      if (candleBlown) return;
+      candleBlown = true;
+      flame.classList.add('out');
+      smoke.classList.add('rise');
+      wishInstruction.innerHTML = '<strong>¡Deseo pedido! 🎉</strong> Que se te cumpla todo lo bonito que sueñas.';
+      finalLetter.style.display = 'block';
+      micBtn.style.display = 'none';
+      launchConfetti(110);
+    }
+
+    document.getElementById('cake-stage').addEventListener('click', blowOutCandle);
+
+    micBtn.addEventListener('click', async () => {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        const micCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const source = micCtx.createMediaStreamSource(stream);
+        const analyser = micCtx.createAnalyser();
+        analyser.fftSize = 256;
+        source.connect(analyser);
+        const data = new Uint8Array(analyser.frequencyBinCount);
+        micBtn.textContent = '🌬️ ¡Sopla ahora hacia tu teléfono!';
+
+        function detectBlow() {
+          if (candleBlown) {
+            stream.getTracks().forEach(t => t.stop());
+            return;
+          }
+          analyser.getByteFrequencyData(data);
+          const avg = data.reduce((a, b) => a + b, 0) / data.length;
+          if (avg > 48) {
+            blowOutCandle();
+            stream.getTracks().forEach(t => t.stop());
+            return;
+          }
+          requestAnimationFrame(detectBlow);
+        }
+        detectBlow();
+      } catch (err) {
+        micBtn.textContent = '👆 Toca la llamita del pastel para apagarla';
+      }
+    });
+
+    // Confeti
+    const canvas = document.getElementById('confetti-canvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    function launchConfetti(count = 60) {
+      const colors = ['#ff4d6d', '#ffb703', '#8ecae6', '#b5179e', '#06d6a0'];
+      for (let i = 0; i < count; i++) {
+        particles.push({
+          x: Math.random() * canvas.width,
+          y: -10 - Math.random() * 60,
+          w: 7 + Math.random() * 6,
+          h: 5 + Math.random() * 5,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          vy: 2.2 + Math.random() * 3.4,
+          vx: (Math.random() - 0.5) * 2.5,
+          rot: Math.random() * 360,
+          vrot: (Math.random() - 0.5) * 8
+        });
+      }
+      if (particles.length === count) animateConfetti();
+    }
+
+    function animateConfetti() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particles.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.rot += p.vrot;
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate((p.rot * Math.PI) / 180);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        ctx.restore();
+      });
+      particles = particles.filter(p => p.y < canvas.height + 20);
+      if (particles.length > 0) requestAnimationFrame(animateConfetti);
+    }
+  </script>
+</body>
+</html>

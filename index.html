@@ -1,0 +1,1914 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Feliz Cumpleaños, Mayra</title>
+    <!-- Vista previa al compartir el enlace por WhatsApp / Telegram -->
+    <meta property="og:title" content="Feliz Cumpleaños, Mayra 🎁">
+    <meta property="og:description" content="Un pequeño detalle hecho especialmente para ti.">
+    <meta property="og:image" content="foto_1.jpg">
+
+    <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        :root {
+            --bg-color: #FFFDF9;
+            --bg-slide: #F6F1E9;
+            --card-bg: #FFFDF9;
+            --text-color: #2C3E50;
+            --text-body: #34495E;
+            --accent-color: #7FB3D5;
+            --accent-dark: #4A89B0;
+            --accent-warm: #F5CBA7;
+            --dot-color: rgba(127, 179, 213, 0.24);
+            --font-title: 'Lora', serif;
+            --font-text: 'Quicksand', sans-serif;
+        }
+
+        /* MODO NOCHE (Se activa al soplar la vela) */
+        body.modo-noche {
+            --bg-color: #111822;
+            --bg-slide: #111822;
+            --card-bg: #1A2533;
+            --text-color: #F4F6F7;
+            --text-body: #D6EAF8;
+            --accent-color: #85C1E9;
+            --accent-dark: #AED6F1;
+            --dot-color: rgba(133, 193, 233, 0.14);
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: var(--font-text);
+            line-height: 1.8;
+            overflow: hidden;
+            transition: background-color 1.2s ease, color 1.2s ease;
+        }
+
+        /* BARRA DE PROGRESO SUPERIOR */
+        #progreso-barra {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: rgba(127, 179, 213, 0.2);
+            z-index: 150;
+            display: none;
+        }
+
+        #progreso-relleno {
+            height: 100%;
+            width: 10%;
+            background: linear-gradient(90deg, var(--accent-warm), var(--accent-color));
+            border-radius: 0 4px 4px 0;
+            transition: width 0.45s ease;
+        }
+
+        /* LIENZO DE PARTÍCULAS SUAVES */
+        #particulas-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        /* PORTADA CON MARCO GLASSMORPHISM */
+        #portada {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 20px;
+            box-sizing: border-box;
+            background:
+                radial-gradient(circle at 18% 20%, rgba(127, 179, 213, 0.28) 0%, transparent 45%),
+                radial-gradient(circle at 82% 80%, rgba(245, 203, 167, 0.45) 0%, transparent 50%),
+                linear-gradient(135deg, #FFFDF9 0%, #F9EBDF 100%);
+            animation: fadeIn 1.2s ease-out;
+            position: relative;
+            z-index: 5;
+        }
+
+        .portada-card {
+            background: rgba(255, 253, 249, 0.82);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1.5px solid rgba(255, 255, 255, 0.95);
+            box-shadow:
+                0 18px 45px rgba(74, 137, 176, 0.14),
+                inset 0 0 0 6px rgba(245, 203, 167, 0.25);
+            border-radius: 28px;
+            padding: 40px 26px;
+            max-width: 500px;
+            width: 100%;
+            box-sizing: border-box;
+            animation: slideUp 1s ease-out;
+        }
+
+        .portada-sello {
+            display: inline-block;
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: #4A89B0;
+            background: rgba(127, 179, 213, 0.16);
+            padding: 5px 14px;
+            border-radius: 20px;
+            font-weight: 700;
+            margin-bottom: 14px;
+        }
+
+        h1 {
+            font-family: var(--font-title);
+            font-size: clamp(1.85rem, 6.8vw, 3.2rem);
+            color: var(--text-color);
+            margin: 0 0 8px 0;
+            line-height: 1.25;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.04);
+        }
+
+        .titulo-onda .palabra {
+            display: inline-block;
+            white-space: nowrap;
+        }
+
+        .titulo-onda .letra {
+            display: inline-block;
+            animation: ondaTexto 2.8s ease-in-out infinite;
+        }
+
+        @keyframes ondaTexto {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-6px); }
+        }
+
+        .subtitulo {
+            font-size: 1.28rem;
+            color: #4A89B0;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        .portada-divisor {
+            width: 60px;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--accent-warm), transparent);
+            margin: 14px auto;
+        }
+
+        .edad-badge {
+            font-size: 1rem;
+            color: #5D6D7E;
+            margin-bottom: 28px;
+            font-weight: 600;
+        }
+
+        .btn-abrir {
+            background: linear-gradient(135deg, #7FB3D5 0%, #5D9CBE 100%);
+            color: white;
+            border: none;
+            padding: 15px 38px;
+            font-size: 1.15rem;
+            border-radius: 30px;
+            cursor: pointer;
+            font-family: var(--font-text);
+            font-weight: 700;
+            box-shadow: 0 6px 20px rgba(127, 179, 213, 0.45);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .btn-abrir:hover {
+            transform: translateY(-3px) scale(1.04);
+            box-shadow: 0 8px 25px rgba(127, 179, 213, 0.65);
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* MODO PRESENTACIÓN CON PROFUNDIDAD AMBIENTAL */
+        #presentacion {
+            display: none;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            position: relative;
+            background-color: var(--bg-slide);
+            background-image: radial-gradient(var(--dot-color) 1.2px, transparent 1.2px);
+            background-size: 24px 24px;
+            transition: background-color 1.2s ease;
+        }
+
+        /* Destellos ambientales detrás de la tarjeta */
+        #presentacion::before,
+        #presentacion::after {
+            content: '';
+            position: fixed;
+            width: 340px;
+            height: 340px;
+            border-radius: 50%;
+            filter: blur(75px);
+            pointer-events: none;
+            z-index: 1;
+            transition: opacity 1.2s ease;
+        }
+
+        #presentacion::before {
+            top: -60px;
+            left: -60px;
+            background: rgba(245, 203, 167, 0.48);
+        }
+
+        #presentacion::after {
+            bottom: -60px;
+            right: -60px;
+            background: rgba(127, 179, 213, 0.38);
+        }
+
+        body.modo-noche #presentacion::before {
+            background: rgba(249, 231, 159, 0.08);
+        }
+
+        body.modo-noche #presentacion::after {
+            background: rgba(93, 173, 226, 0.14);
+        }
+
+        .slide {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            padding: 68px 16px 100px 16px;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.6s ease, transform 0.6s ease;
+            transform: translateY(20px);
+            overflow-y: auto;
+            overflow-x: hidden;
+            z-index: 5;
+        }
+
+        .slide.activa {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+            z-index: 10;
+        }
+
+        /* TARJETA DE TEXTO ESTILO LIBRETA / SCRAPBOOK */
+        .contenido-slide {
+            position: relative;
+            max-width: 620px;
+            width: 100%;
+            box-sizing: border-box;
+            text-align: center;
+            margin: auto 0;
+            background-color: var(--card-bg);
+            padding: 36px 24px 32px 24px;
+            border-radius: 22px;
+            box-shadow:
+                0 12px 35px rgba(44, 62, 80, 0.08),
+                0 2px 6px rgba(44, 62, 80, 0.04);
+            border: 1px solid rgba(245, 203, 167, 0.55);
+            transition: background-color 1.2s ease, border-color 1.2s ease, box-shadow 1.2s ease;
+        }
+
+        /* Cintas decorativas (Washi Tape) en las esquinas */
+        .contenido-slide::before,
+        .contenido-slide::after {
+            content: '';
+            position: absolute;
+            top: -9px;
+            width: 58px;
+            height: 18px;
+            border-radius: 3px;
+            opacity: 0.72;
+            pointer-events: none;
+        }
+
+        .contenido-slide::before {
+            left: 22px;
+            background: rgba(245, 203, 167, 0.65);
+            transform: rotate(-12deg);
+        }
+
+        .contenido-slide::after {
+            right: 22px;
+            background: rgba(127, 179, 213, 0.5);
+            transform: rotate(12deg);
+        }
+
+        body.modo-noche .contenido-slide {
+            box-shadow: 0 14px 40px rgba(0, 0, 0, 0.5);
+            border-color: rgba(133, 193, 233, 0.25);
+        }
+
+        .capitulo-tag {
+            display: block;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1.8px;
+            color: var(--accent-dark);
+            font-weight: 700;
+            margin-bottom: 6px;
+            opacity: 0.85;
+        }
+
+        h2 {
+            font-family: var(--font-title);
+            color: #5D9CBE;
+            font-size: 1.8rem;
+            margin-top: 0;
+            margin-bottom: 20px;
+            border-bottom: 2px solid var(--accent-warm);
+            display: inline-block;
+            padding-bottom: 5px;
+            line-height: 1.3;
+        }
+
+        body.modo-noche h2 {
+            color: #85C1E9;
+        }
+
+        p {
+            font-size: 1.08rem;
+            margin-bottom: 16px;
+            text-align: center;
+            color: var(--text-body);
+            transition: color 1.2s ease;
+        }
+
+        /* Párrafos narrativos alineados estilo carta para evitar huecos irregulares */
+        .texto-carta p {
+            text-align: left;
+            line-height: 1.85;
+        }
+
+        .separador-sutil {
+            text-align: center;
+            color: var(--accent-warm);
+            font-size: 0.9rem;
+            letter-spacing: 6px;
+            margin: 12px 0;
+            user-select: none;
+        }
+
+        /* FRASES DESTACADAS DENTRO DE LA HISTORIA */
+        .frase-destacada {
+            background: linear-gradient(120deg, rgba(245, 203, 167, 0.45) 0%, rgba(127, 179, 213, 0.25) 100%);
+            padding: 2px 6px;
+            border-radius: 6px;
+            font-weight: 600;
+            color: var(--text-color);
+        }
+
+        body.modo-noche .frase-destacada {
+            background: linear-gradient(120deg, rgba(133, 193, 233, 0.25) 0%, rgba(245, 203, 167, 0.2) 100%);
+            color: #FFFDF9;
+        }
+
+        /* MINI-ELEMENTOS VISUALES PARA DIAPOSITIVAS DE TEXTO */
+        /* Slide 1: Solicitud PDB */
+        .mini-notif-pdb {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: #F4F8FB;
+            border: 1px solid rgba(127, 179, 213, 0.45);
+            border-radius: 14px;
+            padding: 10px 14px;
+            margin: 0 auto 20px auto;
+            max-width: 370px;
+            text-align: left;
+        }
+
+        .pdb-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #D6EAF8, #F5CBA7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            flex-shrink: 0;
+            box-shadow: 0 2px 6px rgba(74, 137, 176, 0.15);
+        }
+
+        .pdb-info strong {
+            display: block;
+            font-size: 0.88rem;
+            color: #2C3E50;
+            line-height: 1.25;
+        }
+
+        .pdb-info span {
+            font-size: 0.8rem;
+            color: #5D6D7E;
+            line-height: 1.3;
+            display: block;
+        }
+
+        /* Slide 2 & 3: Cita / Transición */
+        .mini-cita-box {
+            background: rgba(245, 203, 167, 0.18);
+            border-left: 3.5px solid var(--accent-color);
+            border-radius: 0 12px 12px 0;
+            padding: 10px 14px;
+            margin: 16px 0 4px 0;
+            font-family: var(--font-title);
+            font-style: italic;
+            font-size: 0.98rem;
+            color: var(--accent-dark);
+            text-align: left;
+        }
+
+        .mini-ruta-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: #F4F8FB;
+            border: 1px dashed var(--accent-color);
+            padding: 7px 16px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #4A89B0;
+            margin-bottom: 18px;
+        }
+
+        /* Slide 4: Hilo de conversación real */
+        .mini-chat-hilo {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin: 12px 0 18px 0;
+        }
+
+        .burbuja-ella {
+            align-self: flex-start;
+            background: #F4F8FB;
+            border: 1px solid rgba(245, 203, 167, 0.85);
+            color: #2C3E50;
+            padding: 9px 14px;
+            border-radius: 16px 16px 16px 4px;
+            font-size: 0.92rem;
+            font-weight: 600;
+            text-align: left;
+            max-width: 84%;
+            box-shadow: 0 3px 10px rgba(44, 62, 80, 0.06);
+        }
+
+        .burbuja-el {
+            align-self: flex-end;
+            background: linear-gradient(135deg, #EBF5FB 0%, #D6EAF8 100%);
+            border: 1px solid rgba(127, 179, 213, 0.55);
+            color: #2C3E50;
+            padding: 9px 14px;
+            border-radius: 16px 16px 4px 16px;
+            font-size: 0.92rem;
+            font-weight: 600;
+            text-align: left;
+            max-width: 84%;
+            box-shadow: 0 4px 12px rgba(127, 179, 213, 0.18);
+        }
+
+        .burbuja-autor {
+            display: block;
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: #4A89B0;
+            margin-bottom: 2px;
+        }
+
+        /* Slide 5: Indicador de llamada activa */
+        .mini-llamada-card {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: #2C3E50;
+            color: #FFFDF9;
+            padding: 8px 16px;
+            border-radius: 24px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 18px;
+            box-shadow: 0 6px 16px rgba(44, 62, 80, 0.18);
+        }
+
+        .punto-vivo {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: #2ECC71;
+            box-shadow: 0 0 8px #2ECC71;
+            animation: pulsoVivo 1.4s infinite;
+        }
+
+        @keyframes pulsoVivo {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.35); opacity: 0.6; }
+        }
+
+        .ondas-audio {
+            display: inline-flex;
+            align-items: center;
+            gap: 2px;
+            height: 12px;
+            margin-left: 4px;
+        }
+
+        .ondas-audio span {
+            width: 2.5px;
+            height: 100%;
+            background: #85C1E9;
+            border-radius: 2px;
+            animation: ondaVoz 0.9s infinite ease-in-out;
+        }
+
+        .ondas-audio span:nth-child(2) { animation-delay: 0.2s; }
+        .ondas-audio span:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes ondaVoz {
+            0%, 100% { height: 4px; }
+            50% { height: 12px; }
+        }
+
+        /* Slide 9: Conector Venezuela <-> Paraguay y planes pendientes */
+        .mapa-distancia {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin: 14px auto 4px auto;
+            padding: 12px 16px;
+            background: rgba(127, 179, 213, 0.12);
+            border-radius: 16px;
+            border: 1px dashed var(--accent-color);
+        }
+
+        .pais-pill {
+            font-size: 0.88rem;
+            font-weight: 700;
+            color: var(--accent-dark);
+            background: var(--card-bg);
+            padding: 5px 11px;
+            border-radius: 12px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+        }
+
+        .linea-vuelo {
+            flex: 1;
+            max-width: 95px;
+            border-top: 2px dotted var(--accent-color);
+            position: relative;
+            display: flex;
+            justify-content: center;
+        }
+
+        .linea-vuelo span {
+            position: relative;
+            top: -12px;
+            background: var(--card-bg);
+            padding: 0 5px;
+            font-size: 0.95rem;
+            border-radius: 50%;
+        }
+
+        .planes-lista {
+            list-style: none;
+            padding: 0;
+            margin: 16px 0 4px 0;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .planes-lista li {
+            background: #F4F8FB;
+            border: 1px solid rgba(127, 179, 213, 0.4);
+            border-radius: 12px;
+            padding: 8px 10px;
+            font-size: 0.86rem;
+            font-weight: 600;
+            color: #2C3E50;
+            text-align: left;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        body.modo-noche .planes-lista li {
+            background: rgba(133, 193, 233, 0.12);
+            color: #EBF5FB;
+            border-color: rgba(133, 193, 233, 0.25);
+        }
+
+        /* EASTER EGGS ORGÁNICOS EN EL TEXTO */
+        .secreto-palabra {
+            border-bottom: 1.5px dotted var(--accent-color);
+            cursor: pointer;
+            transition: color 0.2s, border-color 0.2s;
+        }
+
+        .secreto-palabra:hover {
+            color: var(--accent-dark);
+            border-bottom-style: solid;
+        }
+
+        /* NOTIFICACIÓN ESTILO LOS SIMS */
+        #sims-notificacion {
+            position: fixed;
+            top: 15px;
+            right: 15px;
+            background: #FFFDF9;
+            border-left: 5px solid #27AE60;
+            border-radius: 12px;
+            padding: 10px 14px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.16);
+            display: none;
+            align-items: center;
+            gap: 10px;
+            z-index: 250;
+            max-width: 260px;
+            text-align: left;
+            animation: slideDown 0.35s ease;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .sims-notif-icono {
+            font-size: 1.5rem;
+            line-height: 1;
+        }
+
+        .sims-notif-titulo {
+            font-size: 0.78rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #27AE60;
+            display: block;
+        }
+
+        .sims-notif-texto {
+            font-size: 0.88rem;
+            color: #2C3E50;
+            line-height: 1.35;
+        }
+
+        /* FICHA ESTILO LOS SIMS (Slide 6) */
+        .sims-header {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .plumbob {
+            width: 24px;
+            height: 36px;
+            background: linear-gradient(135deg, #58D68D 0%, #27AE60 100%);
+            clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+            margin-bottom: 10px;
+            cursor: pointer;
+            animation: flotar 2s infinite ease-in-out alternate;
+            transition: background 0.4s ease, transform 0.2s;
+        }
+
+        .plumbob:active {
+            transform: scale(0.9);
+        }
+
+        .sims-etiqueta {
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: #27AE60;
+            font-weight: 700;
+            background: rgba(46, 204, 113, 0.12);
+            padding: 4px 12px;
+            border-radius: 12px;
+            margin-bottom: 4px;
+        }
+
+        .sims-rasgos {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+            margin: 16px 0;
+        }
+
+        .rasgo-badge {
+            background-color: #EBF5FB;
+            color: #4A89B0;
+            border: 1px solid var(--accent-color);
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 0.88rem;
+            font-weight: 600;
+        }
+
+        .sims-habilidades {
+            text-align: left;
+            background: #FAF7F2;
+            padding: 15px 18px;
+            border-radius: 15px;
+            margin: 18px 0;
+            border: 1px dashed var(--accent-warm);
+        }
+
+        .habilidad-item { margin-bottom: 12px; }
+        .habilidad-item:last-child { margin-bottom: 0; }
+
+        .habilidad-info {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.92rem;
+            font-weight: 600;
+            margin-bottom: 4px;
+            color: #2C3E50;
+        }
+
+        .barra-fondo {
+            width: 100%;
+            height: 8px;
+            background-color: #E5E8E8;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .barra-relleno {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-color), #58D68D);
+            border-radius: 10px;
+        }
+
+        /* GALERÍA POLAROID INTERACTIVA (Slide 7 - 6 FOTOS) */
+        .instruccion-sutil {
+            font-size: 0.92rem;
+            color: var(--accent-dark);
+            font-style: italic;
+            margin: 14px 0;
+        }
+
+        .galeria {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 16px;
+            margin-top: 12px;
+        }
+
+        .polaroid {
+            background: #FFFFFF;
+            padding: 10px 10px 14px 10px;
+            border-radius: 4px;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.12);
+            border: 1px solid #F0ECE3;
+            max-width: 170px;
+            width: 100%;
+            box-sizing: border-box;
+            cursor: pointer;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .polaroid:nth-child(odd) { transform: rotate(-2deg); }
+        .polaroid:nth-child(even) { transform: rotate(2deg); }
+
+        .polaroid:hover, .polaroid.abierta {
+            transform: rotate(0deg) scale(1.04);
+            box-shadow: 0 10px 25px rgba(127, 179, 213, 0.35);
+            z-index: 5;
+        }
+
+        .polaroid img {
+            width: 100%;
+            aspect-ratio: 3 / 3.8;
+            object-fit: cover;
+            object-position: center 20%;
+            display: block;
+            border-radius: 2px;
+        }
+
+        .polaroid-pie {
+            margin-top: 9px;
+            font-size: 0.88rem;
+            color: #4A89B0;
+            font-weight: 600;
+            line-height: 1.35;
+        }
+
+        .polaroid-nota {
+            display: none;
+            margin-top: 8px;
+            font-size: 0.84rem;
+            color: #2C3E50;
+            font-style: italic;
+            border-top: 1px dashed var(--accent-warm);
+            padding-top: 6px;
+            line-height: 1.45;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .polaroid.abierta .polaroid-nota {
+            display: block;
+        }
+
+        @media (max-width: 480px) {
+            .galeria { gap: 12px; }
+            .polaroid {
+                max-width: calc(50% - 6px);
+                padding: 8px 8px 12px 8px;
+            }
+        }
+
+        /* MINI-ROMPECABEZAS 3x3 (Slide 8 - foto_3.jpg) */
+        .puzzle-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 4px;
+            width: 100%;
+            max-width: 270px;
+            aspect-ratio: 1 / 1;
+            margin: 15px auto;
+            background-color: rgba(245, 203, 167, 0.35);
+            padding: 6px;
+            border-radius: 14px;
+            box-shadow: inset 0 2px 8px rgba(0,0,0,0.08);
+            touch-action: manipulation;
+        }
+
+        .puzzle-pieza {
+            width: 100%;
+            height: 100%;
+            border-radius: 8px;
+            background-image: url('foto_3.jpg');
+            background-size: 300% 300%;
+            cursor: pointer;
+            transition: transform 0.15s ease;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.15);
+        }
+
+        .puzzle-pieza:active {
+            transform: scale(0.95);
+        }
+
+        .puzzle-pieza.vacia {
+            background: rgba(127, 179, 213, 0.15);
+            box-shadow: none;
+            cursor: default;
+        }
+
+        .btn-secundario {
+            background: transparent;
+            border: 1px dashed var(--accent-color);
+            color: var(--accent-dark);
+            padding: 6px 14px;
+            border-radius: 15px;
+            font-size: 0.85rem;
+            font-family: var(--font-text);
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 8px;
+            transition: all 0.3s;
+        }
+
+        .btn-secundario:hover {
+            background: rgba(127, 179, 213, 0.15);
+        }
+
+        #puzzle-premio {
+            display: none;
+            margin-top: 15px;
+            padding: 15px;
+            background: #EBF5FB;
+            border-radius: 14px;
+            border: 1px solid var(--accent-color);
+            color: #2C3E50;
+            animation: slideUp 0.6s ease;
+        }
+
+        /* VELA INTERACTIVA + MICRÓFONO + LUCES (Slide 10) */
+        .zona-vela {
+            margin: 20px auto;
+            padding: 20px 15px;
+            background: linear-gradient(180deg, rgba(255,253,249,0) 0%, rgba(245,203,167,0.2) 100%);
+            border-radius: 20px;
+            user-select: none;
+        }
+
+        .vela-contenedor {
+            position: relative;
+            width: 34px;
+            height: 85px;
+            margin: 28px auto 10px auto;
+            cursor: pointer;
+        }
+
+        .llama {
+            position: absolute;
+            top: -28px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 16px;
+            height: 26px;
+            background: radial-gradient(ellipse at bottom, #FFF 10%, #F1C40F 55%, #E67E22 100%);
+            border-radius: 50% 50% 20% 20%;
+            box-shadow: 0 0 18px #F39C12, 0 0 35px rgba(243, 156, 18, 0.5);
+            animation: parpadear 0.9s infinite alternate ease-in-out;
+            transition: opacity 0.4s, transform 0.4s;
+        }
+
+        .llama.apagada {
+            opacity: 0;
+            transform: translateX(-50%) scale(0.2);
+            pointer-events: none;
+        }
+
+        .humo {
+            position: absolute;
+            top: -32px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 1.4rem;
+            opacity: 0;
+            transition: opacity 0.5s, transform 1s;
+        }
+
+        .humo.visible {
+            opacity: 0.85;
+            transform: translateX(-50%) translateY(-16px);
+        }
+
+        @keyframes parpadear {
+            0% { transform: translateX(-50%) scale(1) rotate(-2deg); }
+            100% { transform: translateX(-50%) scale(1.08) rotate(2deg); }
+        }
+
+        .pabilo {
+            width: 3px;
+            height: 8px;
+            background: #5D6D7E;
+            margin: 0 auto;
+        }
+
+        .cuerpo-vela {
+            width: 24px;
+            height: 75px;
+            margin: 0 auto;
+            background: repeating-linear-gradient(
+                45deg,
+                #FFFDF9,
+                #FFFDF9 8px,
+                var(--accent-warm) 8px,
+                var(--accent-warm) 16px
+            );
+            border-radius: 6px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            border: 1px solid #E6B0AA;
+        }
+
+        .texto-vela {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--accent-dark);
+            margin-top: 10px;
+        }
+
+        .btn-microfono {
+            margin-top: 12px;
+            background-color: var(--accent-warm);
+            color: #2C3E50;
+            border: none;
+            padding: 9px 18px;
+            border-radius: 20px;
+            font-family: var(--font-text);
+            font-weight: 700;
+            font-size: 0.9rem;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(245, 203, 167, 0.5);
+            transition: transform 0.2s, background-color 0.2s;
+        }
+
+        .btn-microfono:hover {
+            transform: scale(1.04);
+            background-color: #F0B27A;
+        }
+
+        /* LETRERO LUMINOSO CON SU NOMBRE (M A Y R A) */
+        #luces-nombre {
+            display: none;
+            justify-content: center;
+            gap: 10px;
+            margin: 22px 0;
+            animation: slideUp 0.8s ease-out;
+        }
+
+        .bombilla {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--font-title);
+            font-weight: 700;
+            font-size: 1.3rem;
+            color: #1C2836;
+            background: #FCF3CF;
+            box-shadow: 0 0 15px #F9E79F, 0 0 30px #F7DC6F;
+            animation: brillarBombilla 1.4s infinite alternate ease-in-out;
+        }
+
+        .bombilla:nth-child(even) {
+            background: #D6EAF8;
+            box-shadow: 0 0 15px #85C1E9, 0 0 30px #5DADE2;
+            animation-delay: 0.7s;
+        }
+
+        @keyframes brillarBombilla {
+            0% { transform: scale(0.96); filter: brightness(0.95); }
+            100% { transform: scale(1.06); filter: brightness(1.2); }
+        }
+
+        #desenlace-final {
+            display: none;
+            margin-top: 20px;
+            animation: slideUp 1s ease-out;
+        }
+
+        .besos-pill {
+            display: inline-block;
+            background: rgba(245, 203, 167, 0.22);
+            border: 1px dashed var(--accent-warm);
+            color: #FADBD8;
+            padding: 6px 14px;
+            border-radius: 16px;
+            font-size: 0.86rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .firma {
+            text-align: center;
+            font-family: var(--font-title);
+            font-style: italic;
+            font-size: 1.6rem;
+            color: #5D9CBE;
+            margin-top: 15px;
+            cursor: pointer;
+            display: inline-block;
+        }
+
+        body.modo-noche .firma {
+            color: #85C1E9;
+        }
+
+        /* VALE OCULTO AL TOCAR LA FIRMA */
+        #vale-secreto {
+            display: none;
+            margin: 14px auto 0 auto;
+            max-width: 340px;
+            padding: 12px 16px;
+            border: 1.5px dashed #F9E79F;
+            border-radius: 14px;
+            background: rgba(252, 243, 207, 0.12);
+            color: #FCF3CF;
+            font-size: 0.92rem;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .btn-responder {
+            display: inline-block;
+            margin-top: 22px;
+            background: linear-gradient(135deg, #7FB3D5 0%, #5D9CBE 100%);
+            color: white;
+            text-decoration: none;
+            padding: 13px 26px;
+            border-radius: 25px;
+            font-weight: 700;
+            font-size: 1rem;
+            box-shadow: 0 6px 20px rgba(127, 179, 213, 0.45);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .btn-responder:hover {
+            transform: translateY(-3px) scale(1.04);
+            box-shadow: 0 8px 25px rgba(127, 179, 213, 0.65);
+        }
+
+        /* BOTONES DE NAVEGACIÓN Y CONTADOR */
+        .controles {
+            position: fixed;
+            bottom: 20px;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            z-index: 50;
+        }
+
+        .btn-nav {
+            background-color: var(--card-bg);
+            color: var(--accent-color);
+            border: 2px solid var(--accent-color);
+            padding: 10px 20px;
+            font-size: 1rem;
+            border-radius: 20px;
+            cursor: pointer;
+            font-family: var(--font-text);
+            font-weight: 600;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+            transition: all 0.3s;
+        }
+
+        .btn-nav:hover:not(:disabled) {
+            background-color: var(--accent-color);
+            color: #131B24;
+            transform: translateY(-2px);
+        }
+
+        .btn-nav:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        #contador {
+            color: var(--accent-dark);
+            font-weight: 600;
+            font-size: 1.05rem;
+            min-width: 55px;
+            text-align: center;
+        }
+
+        /* BOTÓN ÚNICO DISCRETO DE MÚSICA */
+        #btn-musica {
+            position: fixed;
+            top: 14px;
+            left: 15px;
+            font-size: 1.3rem;
+            cursor: pointer;
+            z-index: 100;
+            background: var(--card-bg);
+            padding: 8px;
+            border-radius: 50%;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.12);
+            border: 2px solid var(--accent-warm);
+            transition: transform 0.3s, background-color 1.2s;
+        }
+
+        #btn-musica:hover {
+            transform: scale(1.12);
+        }
+
+        @keyframes flotar {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(-7px); }
+        }
+
+        @media (min-width: 768px) {
+            .portada-card { padding: 52px 42px; }
+            p { font-size: 1.14rem; }
+            .slide { padding: 40px 20px 100px 20px; }
+            .contenido-slide { padding: 42px 38px; }
+            .polaroid { max-width: 175px; }
+            #btn-musica { top: 30px; left: 30px; font-size: 1.6rem; padding: 11px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- BARRA DE PROGRESO SUPERIOR -->
+    <div id="progreso-barra">
+        <div id="progreso-relleno"></div>
+    </div>
+
+    <!-- PARTÍCULAS SUAVES EN SEGUNDO PLANO -->
+    <canvas id="particulas-canvas"></canvas>
+
+    <!-- AUDIO DE FONDO (Tiroteo -> cancion.mp3) -->
+    <audio id="musica-fondo" loop>
+        <source src="cancion.mp3" type="audio/mpeg">
+        <source src="musica.mp3" type="audio/mpeg">
+    </audio>
+
+    <!-- NOTIFICACIÓN ESTILO LOS SIMS PARA EASTER EGGS -->
+    <div id="sims-notificacion">
+        <div class="sims-notif-icono" id="sims-notif-icono">💚</div>
+        <div>
+            <span class="sims-notif-titulo" id="sims-notif-titulo">Estado de ánimo</span>
+            <span class="sims-notif-texto" id="sims-notif-texto"></span>
+        </div>
+    </div>
+
+    <!-- PORTADA ENMARCADA -->
+    <div id="portada">
+        <div class="portada-card">
+            <div class="portada-sello">✨ Edición Especial · 24 Años ✨</div>
+            <h1 class="titulo-onda" id="titulo-portada">Feliz cumpleaños, Mayra</h1>
+            <div class="subtitulo">Corazón de melón</div>
+            <div class="portada-divisor"></div>
+            <div class="edad-badge">17 de diciembre · Un pequeño viaje</div>
+
+            <button class="btn-abrir" onclick="abrirRegalo()">Abrir regalo 🎁</button>
+        </div>
+    </div>
+
+    <!-- MODO PRESENTACIÓN -->
+    <div id="presentacion">
+        
+        <!-- Slide 1 -->
+        <div class="slide activa">
+            <div class="contenido-slide texto-carta">
+                <span class="capitulo-tag">Capítulo I · 21 de junio</span>
+                <h2>Donde todo empezó</h2>
+
+                <div class="mini-notif-pdb">
+                    <div class="pdb-avatar" title="Un gatito elegante en la playa">🐱</div>
+                    <div class="pdb-info">
+                        <strong>Nueva solicitud en PDB</strong>
+                        <span>Foto de perfil: un gatito con corbata en la playa 🏖️</span>
+                    </div>
+                </div>
+
+                <p>Nos conocimos el 21 de junio de 2026, en una app llamada <span class="secreto-palabra" onclick="lanzarSecreto('📱', 'Coincidencia +2', 'De todas las personas en esa app, qué suerte haber coincidido contigo.')">PDB</span>. Tú me mandaste una solicitud. No aparecías tú en la foto de perfil, sino <span class="secreto-palabra" onclick="lanzarSecreto('🐱', 'Foto legendaria', 'Un gatito con corbata en la playa: desde ahí ya se notaba tu amor por los gatos y el mar.')">un gatito con corbata en la playa</span>. Y yo, que no suelo hablarle a desconocidos, que siempre me lo pienso dos veces antes de escribirle a alguien que no conozco, que desconfío por naturaleza, de repente me vi respondiéndote. No sé si fue el destino, o algo que escapa a mi entendimiento, pero algo me hizo hablarte.</p>
+                
+                <div class="separador-sutil">✦</div>
+                
+                <p>Te escribí un mensaje larguísimo preguntándote por tus aficiones. Fue la primera vez que le escribía así a alguien, sin ser recatado, sin miedo a incomodar. Hablamos del gym, de la ciencia, de la costura. Sin saber cómo eras físicamente, sin filtros, solo tú y yo conversando, como si nos conociéramos de toda la vida.</p>
+                
+                <p>Lo que me atrapó fue tu manera de expresarte. <span class="frase-destacada">Me pareciste una persona con la que podía hablar de cualquier tema y no aburrirme nunca.</span> Como estar con tu alma gemela, algo así. Y pensé: 'qué raro, qué bonito, qué distinto'.</p>
+            </div>
+        </div>
+
+        <!-- Slide 2 -->
+        <div class="slide">
+            <div class="contenido-slide texto-carta">
+                <span class="capitulo-tag">Capítulo II · Confianza</span>
+                <h2>El día que dejamos de ser desconocidos</h2>
+                
+                <p>Hubo un día en que nos abrimos. Te conté mis problemas, mi incapacidad para mantener relaciones duraderas, mi dificultad para demostrar cariño de forma genuina. Cosas que normalmente me guardo, que me cuestan, que me dan miedo decir en voz alta. <span class="frase-destacada">Contigo no me cuesta nada.</span> Y eso me sorprendió.</p>
+                
+                <div class="separador-sutil">✦</div>
+                
+                <p>Tú también me contaste de tu vida. Y aunque no recuerdo todos los detalles, recuerdo la sensación: la de estar hablando con alguien que te entiende, que no te juzga, que te escucha.</p>
+
+                <div class="mini-cita-box">
+                    “Dejaste de ser la chica del gatito con corbata en la playa y te convertiste en alguien que me importa.”
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 3 -->
+        <div class="slide">
+            <div class="contenido-slide texto-carta">
+                <span class="capitulo-tag">Capítulo III · Volver</span>
+                <h2>La vez que me alejé</h2>
+
+                <div class="mini-ruta-pill">
+                    <span>⏸️ 7 días de silencio</span>
+                    <span>→</span>
+                    <span>💙 Elegir quedarme</span>
+                </div>
+
+                <p>Hubo una temporada en la que me sentí abrumado y me alejé. No te hablé feo, no te falté al respeto, solo corté las conversaciones. Decía que tenia cosas que hacer, que te escribia despues, que luego. Pasé una semana sin escribirte. Y en esa semana me di cuenta de que algo me faltaba.</p>
+                
+                <div class="separador-sutil">✦</div>
+                
+                <p>Volví para hablar contigo, para terminar las cosas bien, para decirte que no me hacía bien la situación y agradecerte por la experiencia. Pero al hablarte me di cuenta de que no quería perderte. <span class="frase-destacada">De que lo que me abrumaba no eras tú, era yo.</span> Y me alegra no haberlo hecho. Me alegra seguir aquí.</p>
+            </div>
+        </div>
+
+        <!-- Slide 4: Capítulo IV actualizado con el intercambio real -->
+        <div class="slide">
+            <div class="contenido-slide texto-carta">
+                <span class="capitulo-tag">Capítulo IV · La indirecta</span>
+                <h2>El nombre y el apellido</h2>
+                
+                <p>Una noche empezaste una ronda de preguntas profundas —sobre qué era el amor para mí y si elegiría a alguien que tuviera en la cabeza—. Con esas preguntas, ya más o menos intuia por donde iba la cosa, por eso no me aguanté y solté la indirecta, y tú, lejos de esquivarla, me seguiste el juego:</p>
+
+                <div class="mini-chat-hilo">
+                    <div class="burbuja-el">
+                        <span class="burbuja-autor">Tú</span>
+                        Si puede ser, ¿quieres un nombre?
+                    </div>
+                    <div class="burbuja-ella">
+                        <span class="burbuja-autor">Avellana</span>
+                        ¿Sabes el apellido? <span>&#x1FAE9;</span>
+ 
+                    </div>
+                    <div class="burbuja-el">
+                        <span class="burbuja-autor">Tú</span>
+                        Sabes que aún no me lo ha dicho, es muy precavida con esas cosas xD
+                    </div>
+                    <div class="burbuja-ella">
+                        <span class="burbuja-autor">Avellana</span>
+                        Esquivel Lovera es el mío xd ¿y el tuyo?
+                    </div>
+                    <div class="burbuja-el">
+                        <span class="burbuja-autor">Tú</span>
+                        Vidal Landaeta — te fuiste doxeada ma
+                    </div>
+                </div>
+
+                <p>Al terminar el cuestionario dijiste con timidez que yo podría conseguir a alguien más linda y divertida, y ahí te lo confirmé sin rodeos: <span class="frase-destacada">"Imposible, no hay nadie más linda y divertida, creo que estoy en el lugar correcto 😊"</span>. Ese día supe por completo que me gustabas.</p>
+            </div>
+        </div>
+
+        <!-- Slide 5 -->
+        <div class="slide">
+            <div class="contenido-slide texto-carta">
+                <span class="capitulo-tag">Capítulo V · Tu voz</span>
+                <h2>La llamada</h2>
+
+                <div class="mini-llamada-card">
+                    <span class="punto-vivo"></span>
+                    <span>📞 Sesión de estudio · En llamada</span>
+                    <div class="ondas-audio"><span></span><span></span><span></span></div>
+                </div>
+
+                <p>Un día tenías que estudiar para un examen. Te ofrecí mi ayuda y aceptaste. Estuvimos en llamada mientras estudiabas y hablamos de otros temas. No sé si te ayudé mucho, pero para mí fue un momento enorme.</p>
+                
+                <div class="separador-sutil">✦</div>
+                
+                <p>Me causó mucha emoción cuando te ayudé a estudiar. Después me dijiste que estabas muy agradecida y que te había ayudado mucho. Y yo pensé: <span class="frase-destacada">'esto es lo que quiero, estar para ti, acompañarte, ser parte de tus días'</span>. Ese día me hiciste muy feliz.</p>
+            </div>
+        </div>
+
+        <!-- Slide 6: Ficha estilo Los Sims -->
+        <div class="slide">
+            <div class="contenido-slide">
+                <div class="sims-header">
+                    <div class="plumbob" id="plumbob" onclick="cambiarHumorSims()" title="Toca el cristal"></div>
+                    <span class="sims-etiqueta">Ficha de personaje · Nivel máximo</span>
+                </div>
+                <h2>Lo que admiro de ti</h2>
+                
+                <div class="sims-rasgos">
+                    <span class="rasgo-badge">✨ Inteligente</span>
+                    <span class="rasgo-badge">🔥 Perseverante</span>
+                    <span class="rasgo-badge">💪 Voluntad fuerte</span>
+                    <span class="rasgo-badge">🌟 Carismática</span>
+                    <span class="rasgo-badge">🌿 Madura y simple</span>
+                </div>
+
+                <div class="sims-habilidades">
+                    <div class="habilidad-item">
+                        <div class="habilidad-info"><span>🩺 Medicina & Semiología</span><span>Pasión 10/10</span></div>
+                        <div class="barra-fondo"><div class="barra-relleno" style="width: 100%;"></div></div>
+                    </div>
+                    <div class="habilidad-item">
+                        <div class="habilidad-info"><span>🎹 Piano, Gym & Costura</span><span>10/10</span></div>
+                        <div class="barra-fondo"><div class="barra-relleno" style="width: 95%;"></div></div>
+                    </div>
+                    <div class="habilidad-item">
+                        <div class="habilidad-info"><span>🐾 Amor por los animales (y <span class="secreto-palabra" onclick="lanzarSecreto('🐈', 'Aprobación felina', 'Moca revisó esta página y le dio su visto bueno.')">Moca</span>)</span><span>10/10</span></div>
+                        <div class="barra-fondo"><div class="barra-relleno" style="width: 100%;"></div></div>
+                    </div>
+                    <div class="habilidad-item">
+                        <div class="habilidad-info"><span>🌊 Soñar con la <span class="secreto-palabra" onclick="lanzarSecreto('🌊', 'Destino pendiente', 'Ojalá pronto podamos ver el mar juntos en persona.')">playa</span> desde Paraguay & <span class="secreto-palabra" onclick="lanzarSecreto('🎮', 'Modo Construir', '¿Me crearías en Los Sims si te paso mis rasgos?')">Los Sims</span></span><span>10/10</span></div>
+                        <div class="barra-fondo"><div class="barra-relleno" style="width: 98%;"></div></div>
+                    </div>
+                </div>
+
+                <p>Admiro tus ganas de salir adelante y tu manera de ser tan bonita en todo momento. Y hay muchas más cosas. Pero de momento lo dejamos ahí, porque si sigo, no termino nunca.</p>
+            </div>
+        </div>
+
+        <!-- Slide 7: Álbum Polaroid interactivo (6 FOTOS) -->
+        <div class="slide">
+            <div class="contenido-slide texto-carta">
+                <span class="capitulo-tag">Capítulo VII · Galería</span>
+                <h2>De momento el álbum no va tan bien como imaginaba</h2>
+                <p>Una vez te mandé un video que decía: 'a mi galería le sobra espacio, ¿te gustaría llenarla de fotos tuyas?' Me pareció una idea original. Y ahora que lo pienso, es una buena forma de decirte que me encanta tener fotos tuyas, que cada una me hace feliz, y que ojalá algún día mi galería esté llena de ti.</p>
+                <p>De momento el álbum no va tan bien como imaginaba. Pero tengo estas fotos. <span class="frase-destacada">En todas sales igual. Y en todas me gustas igual.</span> Y aunque no tengo fotos de nosotros juntos, tengo estas, y con estas me basta para recordarte cada día.</p>
+                
+                <div class="instruccion-sutil" style="text-align: center;">Toca cada foto para leer una nota ✨</div>
+                
+                <div class="galeria" style="text-align: center;">
+                    <div class="polaroid" onclick="this.classList.toggle('abierta')">
+                        <img src="foto_1.jpg" alt="Foto de Mayra 1">
+                        <div class="polaroid-pie">"Ahora sí tienes cara"</div>
+                        <div class="polaroid-nota">Cuando rompiste el misterio y me mandaste tu foto al natural. Ahí confirmé que no necesitabas nada para verte increíble.</div>
+                    </div>
+                    <div class="polaroid" onclick="this.classList.toggle('abierta')">
+                        <img src="foto_2.jpg" alt="Foto de Mayra 2">
+                        <div class="polaroid-pie">" 🤓☝"</div>
+                        <div class="polaroid-nota">Con esos lentes con los que te desvelas estudiando Medicina desde las 7:00 a. m. y aun así siempre tienes tiempo para mí.</div>
+                    </div>
+                    <div class="polaroid" onclick="this.classList.toggle('abierta')">
+                        <img src="foto_3.jpg" alt="Foto de Mayra 3">
+                        <div class="polaroid-pie">El lugar correcto</div>
+                        <div class="polaroid-nota">No hay nadie más linda ni más divertida. Cada vez que veo esta foto pienso: "creo que estoy en el lugar correcto".</div>
+                    </div>
+                    <div class="polaroid" onclick="this.classList.toggle('abierta')">
+                        <img src="foto_4.jpg" alt="Foto de Mayra 4">
+                        <div class="polaroid-pie">En definitiva te quedan muy bien esos colores</div>
+                        <div class="polaroid-nota">Camaleónica, sincera, dulce y con esa risa que se volvió mi medicina favorita después de cualquier día pesado.</div>
+                    </div>
+                    <div class="polaroid" onclick="this.classList.toggle('abierta')">
+                        <img src="foto_5.jpg" alt="Foto de Mayra 5">
+                        <div class="polaroid-pie">Sin distancia</div>
+                        <div class="polaroid-nota">Aunque estemos en países distintos, tus fotos me hacen sentir que estás justo aquí al lado acompañándome.</div>
+                    </div>
+                    <div class="polaroid" onclick="this.classList.toggle('abierta')">
+                        <img src="foto_6.jpg" alt="Foto de Mayra 6">
+                        <div class="polaroid-pie">Mi reina hermosa</div>
+                        <div class="polaroid-nota"> De momento esta foto sera mi recordatorio de la meta: graduarme, trabajar duro y llegar un día a verte sonreír así en persona.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 8: Mini-rompecabezas 3x3 (foto_3.jpg) -->
+        <div class="slide">
+            <div class="contenido-slide">
+                <span class="capitulo-tag">Capítulo VIII · Mini-reto</span>
+                <h2>Un pequeño reto</h2>
+                <p>Toca las piezas junto al espacio vacío para ordenar la foto y desbloquear un mensaje oculto 🧩</p>
+                
+                <div class="puzzle-grid" id="puzzle-grid"></div>
+                
+                <button class="btn-secundario" id="btn-resolver" onclick="resolverPuzzle()">Completar automáticamente ✨</button>
+
+                <div id="puzzle-premio">
+                    <strong>¡Lo armaste! 🎉</strong>
+                    <p style="margin: 8px 0 0 0; font-size: 1rem;">No importa cuántas piezas falten por encajar entre nuestros países, contigo todo siempre termina teniendo sentido.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 9: Capítulo IX actualizado con la semana del apagón en Lambaré y planes -->
+        <div class="slide">
+            <div class="contenido-slide texto-carta">
+                <span class="capitulo-tag">Capítulo IX · Deseo</span>
+                <h2>Lo que me gustaría</h2>
+
+                <div class="mapa-distancia">
+                    <span class="pais-pill">🇻🇪 Venezuela</span>
+                    <div class="linea-vuelo"><span>💓</span></div>
+                    <span class="pais-pill">🇵🇾 Paraguay</span>
+                </div>
+
+                <p style="margin-top: 18px;">Aquel martes en la noche me dijiste que se te estaba por ir la luz y pensé que sería un corte pasajero. Pero la tormenta en Lambaré los dejó casi una semana sin electricidad ni Wi-Fi —hasta con el portón de tu casa caído— y tú, racionando batería y cargando el teléfono en el carro de tu papá, igual buscabas la forma de avisarme que estabas bien. Fueron días de mucha angustia revisando las noticias sin poder hacer más, escribiéndote cada mañana y cada noche (e incluso buscándote por correo cuando WhatsApp dejó de entregar mensajes) solo para que supieras que estaba pendiente de ti. Cuando por fin volvió la luz y retomamos nuestras charlas, confirmé aún más cuánto me importas.</p>
+
+                <p>Por eso me gustaría abrazarte, expresarte todo el cariño que te tengo, demostrarte mi amor de una manera más real. Poder compartir tus momentos importantes, generar lindos recuerdos y apoyarte en persona cuando tengas algún conflicto.</p>
+                
+                <p><span class="frase-destacada">Me gustaría estar ahí, no solo en mensajes, sino a tu lado.</span> Que algún día esto sea más que una pantalla y dos países distintos.</p>
+
+                <ul class="planes-lista">
+                    <li>🎤 Noche de karaoke</li>
+                    <li>🎹 Escuchar tu piano reparado</li>
+                    <li>👻 Juegos de terror</li>
+                    <li>🍦 Helado con chocolate</li>
+                    <li>⛸️ Patinar sobre hielo</li>
+                    <li>🎨 Darnos nuestros dibujos</li>
+                    <li>💍 Vivir juntos y "LA PREGUNTA"</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 10: Vela con micrófono + Modo noche + Luces con su nombre -->
+        <div class="slide">
+            <div class="contenido-slide">
+                <span class="capitulo-tag">Capítulo Final · 24 Años</span>
+                <h2>Feliz cumpleaños, corazón de melón</h2>
+                <p>Me gustaría que vivieras todas esas emociones. Que este sea un recuerdo que te quede para lo que te resta de vida. Un momento muy especial, que te haga estar feliz todo el día.</p>
+                
+                <div class="zona-vela" id="zona-vela">
+                    <div class="vela-contenedor" onclick="soplarVela()" title="Toca la vela para soplarla">
+                        <div class="llama" id="llama"></div>
+                        <div class="humo" id="humo">💨</div>
+                        <div class="pabilo"></div>
+                        <div class="cuerpo-vela"></div>
+                    </div>
+                    <div class="texto-vela" id="texto-vela">Pide un deseo y sopla la vela (o tócala) ✨</div>
+                    <button class="btn-microfono" id="btn-mic" onclick="activarMicrofono()">Activar micrófono para soplar 🌬️</button>
+                </div>
+
+                <!-- Letrero luminoso al apagar la vela -->
+                <div id="luces-nombre">
+                    <div class="bombilla">M</div>
+                    <div class="bombilla">A</div>
+                    <div class="bombilla">Y</div>
+                    <div class="bombilla">R</div>
+                    <div class="bombilla">A</div>
+                </div>
+
+                <div id="desenlace-final">
+                    <div class="besos-pill">💋 Cuenta acumulada: 564.958+ besos y sumando</div>
+                    <p><strong>Eres lo mejor que me ha pasado. Te quiero, mi reina hermosa.</strong></p>
+                    <div style="font-size: 2.4rem; margin: 12px 0;">🎂🫶🍫</div>
+                    <div class="firma" onclick="revelarVale()">De tu chocolate favorito 🍫</div>
+
+                    <!-- Vale oculto al tocar la firma -->
+                    <div id="vale-secreto">
+                        🎟️ <strong>Vale especial desbloqueado:</strong><br>
+                        Válido por un día de playa juntos cuando nos veamos en persona (sin fecha de vencimiento).
+                    </div>
+
+                    <br>
+                    <a href="https://wa.me/584120800670?text=%C2%A1Acabo%20de%20ver%20la%20p%C3%A1gina!%20%E2%9D%A4%EF%B8%8F" target="_blank" rel="noopener" class="btn-responder">
+                        Responderle a tu chocolate favorito 💌
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- CONTROL ÚNICO DE MÚSICA -->
+        <button id="btn-musica" onclick="alternarMusica()" title="Pausar/Reproducir música">🎵</button>
+
+    </div>
+
+    <!-- CONTROLES DE NAVEGACIÓN -->
+    <div class="controles" id="controles" style="display: none;">
+        <button class="btn-nav" id="btn-prev" onclick="cambiarSlide(-1)">Anterior</button>
+        <span id="contador">1 / 10</span>
+        <button class="btn-nav" id="btn-next" onclick="cambiarSlide(1)">Siguiente</button>
+    </div>
+
+    <script>
+        /* 1. TÍTULO ANIMADO EN ONDA (SIN CORTAR PALABRAS) */
+        (function animarTitulo() {
+            const h1 = document.getElementById('titulo-portada');
+            const palabras = h1.innerText.split(' ');
+            h1.innerHTML = '';
+            let indiceGlobal = 0;
+
+            palabras.forEach((palabra, idxPalabra) => {
+                const spanPalabra = document.createElement('span');
+                spanPalabra.className = 'palabra';
+
+                [...palabra].forEach((letra) => {
+                    const spanLetra = document.createElement('span');
+                    spanLetra.className = 'letra';
+                    spanLetra.textContent = letra;
+                    spanLetra.style.animationDelay = `${indiceGlobal * 0.06}s`;
+                    spanPalabra.appendChild(spanLetra);
+                    indiceGlobal++;
+                });
+
+                h1.appendChild(spanPalabra);
+                if (idxPalabra < palabras.length - 1) {
+                    h1.appendChild(document.createTextNode(' '));
+                    indiceGlobal++;
+                }
+            });
+        })();
+
+        /* 2. PARTÍCULAS FLOTANTES EN CANVAS */
+        const canvas = document.getElementById('particulas-canvas');
+        const ctx = canvas.getContext('2d');
+        let particulas = [];
+
+        function redimensionarCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', redimensionarCanvas);
+        redimensionarCanvas();
+
+        const coloresParticulas = ['rgba(127, 179, 213, 0.35)', 'rgba(245, 203, 167, 0.45)', 'rgba(249, 231, 159, 0.4)'];
+        for (let i = 0; i < 28; i++) {
+            particulas.push({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                r: Math.random() * 4 + 2,
+                vx: (Math.random() - 0.5) * 0.5,
+                vy: Math.random() * 0.6 + 0.2,
+                color: coloresParticulas[i % coloresParticulas.length]
+            });
+        }
+
+        function animarParticulas() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particulas.forEach(p => {
+                p.x += p.vx;
+                p.y += p.vy;
+                if (p.y > canvas.height) { p.y = -10; p.x = Math.random() * canvas.width; }
+                if (p.x > canvas.width) p.x = 0;
+                if (p.x < 0) p.x = canvas.width;
+
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                ctx.fillStyle = p.color;
+                ctx.fill();
+            });
+            requestAnimationFrame(animarParticulas);
+        }
+        animarParticulas();
+
+        /* 3. NAVEGACIÓN DE DIAPOSITIVAS Y MÚSICA */
+        let slideActual = 0;
+        const slides = document.querySelectorAll('.slide');
+        const btnPrev = document.getElementById('btn-prev');
+        const btnNext = document.getElementById('btn-next');
+        const contador = document.getElementById('contador');
+        const progresoRelleno = document.getElementById('progreso-relleno');
+        const audio = document.getElementById('musica-fondo');
+        const btnMusica = document.getElementById('btn-musica');
+        let musicaActiva = false;
+
+        function lanzarConfeti() {
+            if (typeof confetti === 'function') {
+                confetti({
+                    particleCount: 75,
+                    spread: 75,
+                    origin: { y: 0.6 },
+                    colors: ['#7FB3D5', '#F5CBA7', '#5D9CBE', '#FAD7A0', '#F9E79F']
+                });
+            }
+        }
+
+        function abrirRegalo() {
+            document.getElementById('portada').style.display = 'none';
+            document.getElementById('presentacion').style.display = 'block';
+            document.getElementById('controles').style.display = 'flex';
+            document.getElementById('progreso-barra').style.display = 'block';
+            actualizarBotones();
+            lanzarConfeti();
+
+            audio.volume = 0.4;
+            audio.play().then(() => {
+                musicaActiva = true;
+                btnMusica.innerText = '🎵';
+            }).catch(() => {
+                musicaActiva = false;
+                btnMusica.innerText = '🔇';
+            });
+        }
+
+        function alternarMusica() {
+            if (musicaActiva) {
+                audio.pause();
+                btnMusica.innerText = '🔇';
+                musicaActiva = false;
+            } else {
+                audio.play();
+                btnMusica.innerText = '🎵';
+                musicaActiva = true;
+            }
+        }
+
+        function cambiarSlide(direccion) {
+            slides[slideActual].classList.remove('activa');
+            slideActual += direccion;
+
+            if (slideActual < 0) slideActual = 0;
+            if (slideActual >= slides.length) slideActual = slides.length - 1;
+
+            slides[slideActual].classList.add('activa');
+            actualizarBotones();
+        }
+
+        function actualizarBotones() {
+            btnPrev.disabled = slideActual === 0;
+            btnNext.disabled = slideActual === slides.length - 1;
+            contador.innerText = `${slideActual + 1} / ${slides.length}`;
+            progresoRelleno.style.width = `${((slideActual + 1) / slides.length) * 100}%`;
+            slides[slideActual].scrollTop = 0;
+        }
+
+        /* 4. EASTER EGGS INTEGRADOS (PLUMBOB + NOTIFICACIONES SIMS + VALE) */
+        let temporizadorNotif;
+        function lanzarSecreto(icono, titulo, texto, colorBorde = '#27AE60') {
+            const notif = document.getElementById('sims-notificacion');
+            document.getElementById('sims-notif-icono').innerText = icono;
+            document.getElementById('sims-notif-titulo').innerText = titulo;
+            document.getElementById('sims-notif-titulo').style.color = colorBorde;
+            document.getElementById('sims-notif-texto').innerText = texto;
+            notif.style.borderLeftColor = colorBorde;
+            notif.style.display = 'flex';
+
+            clearTimeout(temporizadorNotif);
+            temporizadorNotif = setTimeout(() => {
+                notif.style.display = 'none';
+            }, 3600);
+        }
+
+        const humoresSims = [
+            { bg: 'linear-gradient(135deg, #EC7063 0%, #E91E63 100%)', borde: '#E91E63', icono: '💖', titulo: 'Coqueta +3', texto: 'Alguien en Caracas sonríe cada vez que le llega un mensaje tuyo.' },
+            { bg: 'linear-gradient(135deg, #5DADE2 0%, #2E86C1 100%)', borde: '#2E86C1', icono: '🌊', titulo: 'Inspirada +2', texto: 'Nivel de ganas de escapar a la playa: 100%.' },
+            { bg: 'linear-gradient(135deg, #58D68D 0%, #27AE60 100%)', borde: '#27AE60', icono: '💚', titulo: 'Feliz +3', texto: '¡Feliz cumpleaños número 24, Mayra!' }
+        ];
+        let indiceHumor = 0;
+
+        function cambiarHumorSims() {
+            const humor = humoresSims[indiceHumor];
+            document.getElementById('plumbob').style.background = humor.bg;
+            lanzarSecreto(humor.icono, humor.titulo, humor.texto, humor.borde);
+            indiceHumor = (indiceHumor + 1) % humoresSims.length;
+        }
+
+        function revelarVale() {
+            const vale = document.getElementById('vale-secreto');
+            vale.style.display = 'block';
+            lanzarConfeti();
+        }
+
+        /* 5. MINI-ROMPECABEZAS 3x3 (foto_3.jpg) */
+        let piezas = [0, 1, 2, 3, 4, 5, 6, 7, 8];
+        let puzzleResuelto = false;
+
+        function mezclarPuzzle() {
+            let vacia = 8;
+            let ultimoMovimiento = -1;
+            for (let i = 0; i < 45; i++) {
+                const vecinos = obtenerVecinos(vacia).filter(v => v !== ultimoMovimiento);
+                const elegido = vecinos[Math.floor(Math.random() * vecinos.length)];
+                [piezas[vacia], piezas[elegido]] = [piezas[elegido], piezas[vacia]];
+                ultimoMovimiento = vacia;
+                vacia = elegido;
+            }
+        }
+
+        function obtenerVecinos(idx) {
+            const fila = Math.floor(idx / 3);
+            const col = idx % 3;
+            const vecinos = [];
+            if (fila > 0) vecinos.push(idx - 3);
+            if (fila < 2) vecinos.push(idx + 3);
+            if (col > 0) vecinos.push(idx - 1);
+            if (col < 2) vecinos.push(idx + 1);
+            return vecinos;
+        }
+
+        function dibujarPuzzle() {
+            const grid = document.getElementById('puzzle-grid');
+            grid.innerHTML = '';
+            piezas.forEach((valor, idx) => {
+                const div = document.createElement('div');
+                div.className = 'puzzle-pieza' + (valor === 8 && !puzzleResuelto ? ' vacia' : '');
+                if (valor !== 8 || puzzleResuelto) {
+                    const origFila = Math.floor(valor / 3);
+                    const origCol = valor % 3;
+                    div.style.backgroundPosition = `${origCol * 50}% ${origFila * 50}%`;
+                }
+                div.onclick = () => moverPieza(idx);
+                grid.appendChild(div);
+            });
+        }
+
+        function moverPieza(idx) {
+            if (puzzleResuelto) return;
+            const vacia = piezas.indexOf(8);
+            if (obtenerVecinos(vacia).includes(idx)) {
+                [piezas[vacia], piezas[idx]] = [piezas[idx], piezas[vacia]];
+                dibujarPuzzle();
+                verificarPuzzle();
+            }
+        }
+
+        function verificarPuzzle() {
+            if (piezas.every((v, i) => v === i)) {
+                completarPuzzleUI();
+            }
+        }
+
+        function resolverPuzzle() {
+            piezas = [0, 1, 2, 3, 4, 5, 6, 7, 8];
+            completarPuzzleUI();
+        }
+
+        function completarPuzzleUI() {
+            if (puzzleResuelto) return;
+            puzzleResuelto = true;
+            dibujarPuzzle();
+            document.getElementById('btn-resolver').style.display = 'none';
+            document.getElementById('puzzle-premio').style.display = 'block';
+            lanzarConfeti();
+        }
+
+        mezclarPuzzle();
+        dibujarPuzzle();
+
+        /* 6. VELA CON MICRÓFONO + MODO NOCHE + LUCES CON SU NOMBRE */
+        let velaSoplada = false;
+        let streamMicrofono = null;
+        let audioCtx = null;
+
+        async function activarMicrofono() {
+            const btnMic = document.getElementById('btn-mic');
+            const textoVela = document.getElementById('texto-vela');
+            try {
+                streamMicrofono = await navigator.mediaDevices.getUserMedia({ audio: true });
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                const fuente = audioCtx.createMediaStreamSource(streamMicrofono);
+                const analizador = audioCtx.createAnalyser();
+                analizador.fftSize = 256;
+                fuente.connect(analizador);
+
+                const datos = new Uint8Array(analizador.frequencyBinCount);
+                btnMic.innerText = '🎙️ ¡Sopla cerca del teléfono!';
+                btnMic.disabled = true;
+
+                let conteoSoplido = 0;
+                function detectarSoplido() {
+                    if (velaSoplada) return;
+                    analizador.getByteFrequencyData(datos);
+                    let suma = 0;
+                    for (let i = 0; i < 20; i++) suma += datos[i];
+                    const promedio = suma / 20;
+
+                    if (promedio > 75) {
+                        conteoSoplido++;
+                        if (conteoSoplido >= 4) {
+                            soplarVela();
+                            return;
+                        }
+                    } else {
+                        conteoSoplido = Math.max(0, conteoSoplido - 1);
+                    }
+                    requestAnimationFrame(detectarSoplido);
+                }
+                detectarSoplido();
+            } catch (err) {
+                btnMic.style.display = 'none';
+                textoVela.innerText = 'No se pudo activar el micrófono, ¡toca la vela para soplarla! ✨';
+            }
+        }
+
+        function detenerMicrofono() {
+            if (streamMicrofono) {
+                streamMicrofono.getTracks().forEach(track => track.stop());
+                streamMicrofono = null;
+            }
+            if (audioCtx && audioCtx.state !== 'closed') {
+                audioCtx.close();
+            }
+        }
+
+        function soplarVela() {
+            if (velaSoplada) return;
+            velaSoplada = true;
+            detenerMicrofono();
+
+            document.getElementById('llama').classList.add('apagada');
+            document.getElementById('humo').classList.add('visible');
+            document.getElementById('btn-mic').style.display = 'none';
+            document.getElementById('texto-vela').innerText = '¡Deseo pedido! ✨';
+
+            document.body.classList.add('modo-noche');
+            document.getElementById('luces-nombre').style.display = 'flex';
+            document.getElementById('desenlace-final').style.display = 'block';
+            lanzarConfeti();
+        }
+
+        /* 7. DESLIZAMIENTO TÁCTIL Y TECLADO */
+        let toqueInicioX = 0;
+        let toqueInicioY = 0;
+
+        document.getElementById('presentacion').addEventListener('touchstart', (e) => {
+            if (e.target.closest('.puzzle-grid')) return;
+            toqueInicioX = e.changedTouches[0].screenX;
+            toqueInicioY = e.changedTouches[0].screenY;
+        }, { passive: true });
+
+        document.getElementById('presentacion').addEventListener('touchend', (e) => {
+            if (e.target.closest('.puzzle-grid')) return;
+            const diferenciaX = toqueInicioX - e.changedTouches[0].screenX;
+            const diferenciaY = toqueInicioY - e.changedTouches[0].screenY;
+
+            if (Math.abs(diferenciaX) > 50 && Math.abs(diferenciaX) > Math.abs(diferenciaY)) {
+                if (diferenciaX > 0 && slideActual < slides.length - 1) {
+                    cambiarSlide(1);
+                } else if (diferenciaX < 0 && slideActual > 0) {
+                    cambiarSlide(-1);
+                }
+            }
+        }, { passive: true });
+
+        document.addEventListener('keydown', (e) => {
+            if (document.getElementById('presentacion').style.display === 'block') {
+                if (e.key === 'ArrowRight') cambiarSlide(1);
+                if (e.key === 'ArrowLeft') cambiarSlide(-1);
+            }
+        });
+    </script>
+</body>
+</html>
